@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthetic Survey Engine v2 — Research &amp; Persona Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" opacity="0.25"/>
+            <path d="M12 3a9 9 0 0 1 9 9" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+            <path d="M12 15v5M5 18l4-3M19 18l-4-3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Synthetic Survey Engine <span class="version-pill">v2.0 Studio</span></div>
+          <div class="brand-subtitle">Live Behavioral Persona Lab • Journey Simulator • Multi-Agent Analytics</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="status-dot-pill" id="engineStatusPill">
+          <span class="dot"></span>
+          <span>Live Engine Connected</span>
+        </span>
+        <button class="btn btn-primary" id="btnQuickRandom" title="Generate a new random synthetic persona">
+          <span>🎲</span> New Random Persona
+        </button>
+        <button class="btn btn-secondary" id="btnQuickBatch" title="Generate 25 synthetic personas into the registry">
+          <span>⚡</span> +25 Cohort
+        </button>
+        <button class="btn btn-ghost" id="btnResetRegistry" title="Reset persona registry counters">
+          ↺ Reset Counts
+        </button>
+        <button class="btn btn-icon" id="btnThemeToggle" title="Toggle Dark / Light Theme">
+          🌓
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Live Telemetry & Indexes Strip -->
+    <section class="telemetry-strip" aria-label="Live Indexes and Persona Counters">
+      <div class="kpi-card kpi-personas">
+        <div class="kpi-label">
+          <span>Personas Created</span>
+          <span class="kpi-badge badge-indigo" id="kpiSourceSplit">0 Interactive • 0 Sim</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpiTotalPersonas">0</span>
+          <span class="kpi-sub">Total Indexed</span>
+        </div>
+        <div class="source-mini-pills" id="kpiSourcePills"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Active Persona</span>
+          <span class="kpi-badge badge-cyan" id="kpiActiveBehavior">—</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value kpi-value-sm" id="kpiActiveName">—</span>
+        </div>
+        <div class="kpi-meta" id="kpiActiveMeta">—</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Conversion Readiness Index</span>
+          <span class="kpi-badge badge-emerald" id="kpiCohortConv">Cohort: —%</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpiConvIndex">0%</span>
+          <span class="kpi-sub">Predicted Completion</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill fill-emerald" id="barConvIndex" style="width:0%"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Feature Acceptance Index</span>
+          <span class="kpi-badge badge-indigo" id="kpiFeatScoreRaw">— / 5.0</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpiFeatIndex">0%</span>
+          <span class="kpi-sub">Mean Acceptance</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill fill-indigo" id="barFeatIndex" style="width:0%"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>Friction Risk Index</span>
+          <span class="kpi-badge badge-amber" id="kpiRiskLevel">—</span>
+        </div>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="kpiFrictionIndex">0%</span>
+          <span class="kpi-sub">Cumulative Drop Risk</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill fill-rose" id="barFrictionIndex" style="width:0%"></div></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Sidebar + Tab Content -->
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav class="nav-menu" aria-label="Main Navigation">
+          <button class="nav-item active" data-tab="overview">
+            <span class="nav-icon">📊</span>
+            <span>Overview &amp; Indexes</span>
+          </button>
+          <button class="nav-item" data-tab="studio">
+            <span class="nav-icon">🧬</span>
+            <span>Persona Studio</span>
+          </button>
+          <button class="nav-item" data-tab="journey">
+            <span class="nav-icon">🔀</span>
+            <span>Journey &amp; Funnel</span>
+          </button>
+          <button class="nav-item" data-tab="interview">
+            <span class="nav-icon">💬</span>
+            <span>Interview &amp; Memory</span>
+          </button>
+          <button class="nav-item" data-tab="features">
+            <span class="nav-icon">⭐</span>
+            <span>Feature Lab</span>
+          </button>
+          <button class="nav-item" data-tab="agents">
+            <span class="nav-icon">🤖</span>
+            <span>Multi-Agent &amp; Exp</span>
+          </button>
+        </nav>
+
+        <!-- Persistent Active Persona Inspector Card -->
+        <div class="sidebar-inspector">
+          <div class="inspector-header">
+            <span>Active Profile Inspector</span>
+            <span class="id-pill" id="inspectorIdPill">#1</span>
+          </div>
+          <div class="inspector-grid" id="inspectorBasics"></div>
+          <div class="inspector-divider"></div>
+          <div class="inspector-subtitle">Psychology Trait Indexes</div>
+          <div class="trait-bars" id="inspectorTraits"></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <!-- TAB 1: OVERVIEW & INDEXES -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="panel-header">
+            <div>
+              <h1>Research Telemetry &amp; Persona Indexes</h1>
+              <p>Live overview of how many personas were created across each engine mode, user segment composition, and active-vs-cohort trait indexes.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-secondary" onclick="switchTab('studio')">+ Create Custom Persona</button>
+              <button class="btn btn-primary" onclick="switchTab('journey')">▶ Simulate Journey</button>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <!-- Creation Source Breakdown -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Personas Created by Engine Mode</h3>
+                  <span class="card-sub">Live count across Random, Custom, Batch, Panel, Funnel, Dashboard &amp; Experiments</span>
+                </div>
+                <span class="pill-count" id="overviewTotalBadge">0 Total</span>
+              </div>
+              <div class="split-chart-box">
+                <div id="chartCreationDonut" class="svg-host"></div>
+                <div id="creationLegend" class="chart-legend-list"></div>
+              </div>
+            </div>
+
+            <!-- Psychology & Index Radar -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Persona Index Radar</h3>
+                  <span class="card-sub">Active Persona (Indigo) vs Cohort Mean (Emerald)</span>
+                </div>
+              </div>
+              <div id="chartRadar" class="svg-host svg-center"></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Behavior Segments</h3>
+                  <span class="card-sub">What kind of users are in our cohort</span>
+                </div>
+              </div>
+              <div id="chartBehaviorBars" class="svg-host"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Occupation &amp; Budget Mix</h3>
+                  <span class="card-sub">Demographic spread across created personas</span>
+                </div>
+              </div>
+              <div id="chartOccupationBars" class="svg-host"></div>
+              <div class="mini-budget-row" id="budgetSummaryPills"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Age Distribution &amp; Interests</h3>
+                  <span class="card-sub">Cohort age brackets and interest affinity</span>
+                </div>
+              </div>
+              <div id="chartAgeBars" class="svg-host"></div>
+              <div class="mini-budget-row" id="interestSummaryPills"></div>
+            </div>
+          </div>
+
+          <!-- Persona Registry Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Live Persona Registry</h3>
+                <span class="card-sub">Most recently created personas — click any row to inspect &amp; activate that persona across all views</span>
+              </div>
+              <div class="filter-row">
+                <select id="registrySourceFilter" class="select-input">
+                  <option value="all">All Sources</option>
+                  <option value="random">Random</option>
+                  <option value="custom">Custom</option>
+                  <option value="batch">Batch</option>
+                  <option value="panel">Panel</option>
+                  <option value="funnel">Funnel</option>
+                  <option value="dashboard">Dashboard</option>
+                  <option value="experiment">Experiment</option>
+                </select>
+                <select id="registryBehaviorFilter" class="select-input">
+                  <option value="all">All Behaviors</option>
+                  <option value="Price Conscious">Price Conscious</option>
+                  <option value="Technology Focused">Technology Focused</option>
+                  <option value="Value Focused">Value Focused</option>
+                  <option value="Convenience Focused">Convenience Focused</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Source</th>
+                    <th>Age</th>
+                    <th>Occupation</th>
+                    <th>Interest</th>
+                    <th>Budget</th>
+                    <th>Behavior Segment</th>
+                    <th>Conv. Index</th>
+                    <th>Avg Rating</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="registryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PERSONA STUDIO (LIVE BUILDER + PREVIEW) -->
+        <section class="tab-panel" id="tab-studio">
+          <div class="panel-header">
+            <div>
+              <h1>Interactive Persona Studio &amp; Cohort Generator</h1>
+              <p>Adjust any input on the left and watch behavior classification, risk indexes, and the planned journey diagram react live on the right.</p>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <!-- Builder Inputs -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Custom Persona Inputs</h3>
+                  <span class="card-sub">Every change triggers live backend rule preview</span>
+                </div>
+              </div>
+              <form id="customPersonaForm" class="builder-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="inputName">Persona Name</label>
+                    <input type="text" id="inputName" class="text-input" value="Aarav_Tech" placeholder="Enter persona name" />
+                  </div>
+                  <div class="form-group">
+                    <label for="inputAge">Age: <strong id="lblAgeVal">28</strong> yrs</label>
+                    <input type="range" id="inputAge" min="18" max="60" value="28" class="range-input" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Occupation <span class="hint-text">(determines Behavior via module2)</span></label>
+                  <div class="pill-group" id="pillOccupation"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>Primary Interest</label>
+                  <div class="pill-group" id="pillInterest"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>Budget Tier</label>
+                  <div class="pill-group" id="pillBudget"></div>
+                </div>
+
+                <div class="form-group">
+                  <label>Psychology Overrides <span class="hint-text">(live impact on drop risk &amp; interview answers)</span></label>
+                  <div class="psych-grid" id="psychControls"></div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-lg">✨ Create &amp; Activate Custom Persona</button>
+                  <button type="button" class="btn btn-secondary" id="btnStudioRandom">🎲 Randomize Inputs</button>
+                </div>
+              </form>
+
+              <div class="divider-line"></div>
+
+              <!-- Batch Cohort Generator -->
+              <div class="batch-box">
+                <div class="batch-header">
+                  <div>
+                    <h4>Batch Synthetic Cohort Generator</h4>
+                    <span class="card-sub">Generate multiple synthetic personas at once and populate all indexes</span>
+                  </div>
+                  <span class="kpi-badge badge-indigo" id="lblBatchCount">50 Personas</span>
+                </div>
+                <div class="batch-controls">
+                  <input type="range" id="inputBatchCount" min="5" max="300" step="5" value="50" class="range-input" />
+                  <button type="button" class="btn btn-primary" id="btnRunBatch">⚡ Generate Cohort</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Preview Output -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Live Input → Output Preview</h3>
+                  <span class="card-sub">Real-time calculated Behavior, Indexes &amp; Planned Journey Flow</span>
+                </div>
+                <span class="kpi-badge badge-cyan" id="previewBehaviorBadge">—</span>
+              </div>
+
+              <div class="preview-metrics-grid">
+                <div class="mini-stat">
+                  <span>Conversion Index</span>
+                  <strong id="prevConvIdx">—%</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Friction Risk</span>
+                  <strong id="prevRiskIdx">—%</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Tech Readiness</span>
+                  <strong id="prevTechIdx">—%</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Planned Steps</span>
+                  <strong id="prevStepsCount">—</strong>
+                </div>
+              </div>
+
+              <div class="preview-diagram-title">Live Journey Branch Preview</div>
+              <div id="previewJourneyDiagram" class="svg-host journey-diagram-host"></div>
+
+              <div class="preview-rule-box" id="previewRuleExplanation"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: JOURNEY FLOW DIAGRAM & FUNNEL -->
+        <section class="tab-panel" id="tab-journey">
+          <div class="panel-header">
+            <div>
+              <h1>Customer Journey Flow Diagram &amp; Funnel Analytics</h1>
+              <p>Inspect the dynamic node-edge journey diagram for the active persona, run live step-by-step playback, or simulate a multi-user funnel.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="btnSimulateSingleJourney">▶ Run Live Journey Simulation</button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Flow Diagram -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Dynamic Journey Flowchart (<span id="journeyPersonaTitle">—</span>)</h3>
+                <span class="card-sub">Solid nodes = Core Journey • Highlighted dashed-border nodes = Conditional Branches (Budget / Behavior) • Percentages = Drop-off Risk</span>
+              </div>
+              <span class="kpi-badge badge-indigo" id="journeyOutcomeBadge">Ready to Simulate</span>
+            </div>
+            <div id="mainJourneyDiagram" class="svg-host journey-diagram-large"></div>
+            <div class="journey-step-log" id="journeyStepLog"></div>
+          </div>
+
+          <!-- Multi-User Funnel Simulator -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Multi-User Funnel Simulator (module7)</h3>
+                <span class="card-sub">Simulate hundreds of synthetic customers to measure drop-off bottlenecks and conversion by behavior</span>
+              </div>
+              <div class="inline-controls">
+                <label class="inline-label">Users: <strong id="lblFunnelUsers">200</strong></label>
+                <input type="range" id="inputFunnelUsers" min="20" max="600" step="20" value="200" class="range-input range-sm" />
+                <button class="btn btn-primary" id="btnRunFunnel">📊 Run Funnel Simulation</button>
+              </div>
+            </div>
+
+            <div class="funnel-kpis" id="funnelKpis">
+              <div class="mini-stat"><span>Simulated Users</span><strong id="fTotal">—</strong></div>
+              <div class="mini-stat"><span>Completed Purchases</span><strong id="fCompleted">—</strong></div>
+              <div class="mini-stat"><span>Overall Conversion Rate</span><strong id="fRate">—</strong></div>
+              <div class="mini-stat"><span>Avg Time to Buy</span><strong id="fAvgTime">—</strong></div>
+            </div>
+
+            <div class="grid-1-1">
+              <div>
+                <h4 class="sub-chart-title">Step-by-Step Survival &amp; Drop-off Funnel</h4>
+                <div id="chartFunnelWaterfall" class="svg-host"></div>
+              </div>
+              <div>
+                <h4 class="sub-chart-title">Completion Rate by Behavior Segment</h4>
+                <div id="chartFunnelBehavior" class="svg-host"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: INTERVIEW & MEMORY -->
+        <section class="tab-panel" id="tab-interview">
+          <div class="panel-header">
+            <div>
+              <h1>Live Synthetic Interview &amp; Memory Index</h1>
+              <p>Ask open-ended product questions to the active persona, inspect which behavioral &amp; psychological rules fired, and search saved memory.</p>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <!-- Chat Window -->
+            <div class="card chat-card">
+              <div class="card-header">
+                <div>
+                  <h3>Live Persona Interview (<span id="chatPersonaName">—</span>)</h3>
+                  <span class="card-sub">Responses adapt dynamically to Behavior, Psychology traits, and question keywords</span>
+                </div>
+              </div>
+
+              <div class="prompt-chips" id="suggestedPromptChips"></div>
+
+              <div class="chat-feed" id="chatFeed">
+                <div class="chat-empty">Ask a question below or click a suggested prompt to start interviewing this persona.</div>
+              </div>
+
+              <form id="interviewForm" class="chat-input-row">
+                <input type="text" id="inputQuestion" class="text-input" placeholder="Ask this persona anything (e.g., How important is fast delivery?)" />
+                <button type="submit" class="btn btn-primary">Send Question</button>
+              </form>
+            </div>
+
+            <!-- Rule Explainer + Memory Index -->
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Response Rule Trace</h3>
+                    <span class="card-sub">Why the persona answered the way they did</span>
+                  </div>
+                </div>
+                <div id="ruleTraceBox" class="rule-trace-list">
+                  <div class="muted-empty">Send a question to inspect triggered behavioral &amp; psychology rules.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Memory Index (<span id="memoryCountBadge">0</span>)</h3>
+                    <span class="card-sub">Persisted in memory.json</span>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="btnClearMemory">🗑️ Clear</button>
+                </div>
+                <div class="search-row">
+                  <input type="text" id="inputMemorySearch" class="text-input" placeholder="Search memory questions..." />
+                </div>
+                <div id="memoryList" class="memory-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: FEATURE LAB & COHORT ANALYTICS -->
+        <section class="tab-panel" id="tab-features">
+          <div class="panel-header">
+            <div>
+              <h1>Feature Lab &amp; Cohort Analytics (module6 &amp; module9)</h1>
+              <p>Benchmark product features against the active persona or run a full cohort analytics dashboard across synthetic respondents.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-secondary" id="btnRetestActiveFeatures">⚡ Re-Test Active Persona</button>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <!-- Active Persona Feature Benchmark -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Active Persona Feature Ratings</h3>
+                  <span class="card-sub">Current respondent's 1–5 acceptance score per feature</span>
+                </div>
+                <span class="kpi-badge badge-indigo" id="activeFeatAvgBadge">Avg: —/5</span>
+              </div>
+              <div id="activeFeatureBars" class="feature-rating-cards"></div>
+            </div>
+
+            <!-- Cohort Dashboard Controls & Summary -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Cohort Feature Analytics (module9)</h3>
+                  <span class="card-sub">Aggregate ratings, problem counts (≤ 2), and PM recommendations</span>
+                </div>
+                <div class="inline-controls">
+                  <label class="inline-label">Users: <strong id="lblDashUsers">100</strong></label>
+                  <input type="range" id="inputDashUsers" min="20" max="500" step="20" value="100" class="range-input range-sm" />
+                  <button class="btn btn-primary" id="btnRunFeatureDash">📈 Run Cohort Analysis</button>
+                </div>
+              </div>
+              <div id="cohortFeatureSummary" class="cohort-summary-area"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Feature Acceptance by Behavior Segment</h3>
+                  <span class="card-sub">Which user segment prefers each feature the most</span>
+                </div>
+              </div>
+              <div id="chartFeatureByBehavior" class="svg-host"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Problem Counts &amp; Suggested Improvements</h3>
+                  <span class="card-sub">Features receiving low ratings (≤ 2/5) and generated recommendations</span>
+                </div>
+              </div>
+              <div id="chartProblemCounts" class="svg-host"></div>
+              <div id="featureImprovementList" class="recommendations-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: MULTI-AGENT PIPELINE & EXPERIMENTS -->
+        <section class="tab-panel" id="tab-agents">
+          <div class="panel-header">
+            <div>
+              <h1>Multi-Agent Orchestrator &amp; Experiment Studio</h1>
+              <p>Execute the 5-agent research pipeline (module8) visually and manage saved product experiments &amp; reports (module10).</p>
+            </div>
+          </div>
+
+          <!-- Interactive 5-Agent Pipeline Diagram -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Multi-Agent Architecture Diagram (module8)</h3>
+                <span class="card-sub">Click any agent stage after running to inspect its inputs, outputs, and execution trace</span>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-primary" id="btnRunSingleOrchestrator">▶ Run 5-Agent Pipeline (Active Persona)</button>
+                <div class="inline-controls">
+                  <label class="inline-label">Panel: <strong id="lblPanelUsers">50</strong></label>
+                  <input type="range" id="inputPanelUsers" min="10" max="250" step="10" value="50" class="range-input range-sm" />
+                  <button class="btn btn-secondary" id="btnRunPanel">👥 Run Multi-Agent Panel</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="agentArchitectureDiagram" class="svg-host agent-diagram-host"></div>
+
+            <div class="grid-1-1" id="orchestratorOutputGrid">
+              <div class="sub-panel">
+                <h4>Execution Trace &amp; Insights</h4>
+                <div id="orchestratorTraceBox" class="trace-box">Click "Run 5-Agent Pipeline" or "Run Multi-Agent Panel" to inspect live multi-agent output.</div>
+              </div>
+              <div class="sub-panel">
+                <h4>Panel Aggregation &amp; Top Recommendations</h4>
+                <div id="panelSummaryBox" class="trace-box">Panel results will appear here with completion rate, drop-off bottlenecks, and top recommendations.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experiments Manager (module10) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Saved Experiments &amp; Comparison Studio (module10)</h3>
+                <span class="card-sub">Run persistent experiments, compare feature performance across runs, and view/download reports</span>
+              </div>
+            </div>
+
+            <form id="experimentForm" class="exp-create-bar">
+              <input type="text" id="inputExpProduct" class="text-input" value="Online Shopping App" placeholder="Product / Experiment Name" />
+              <div class="inline-controls">
+                <label class="inline-label">Sample: <strong id="lblExpUsers">50</strong> users</label>
+                <input type="range" id="inputExpUsers" min="10" max="300" step="10" value="50" class="range-input range-sm" />
+              </div>
+              <button type="submit" class="btn btn-primary">➕ Run &amp; Save Experiment</button>
+            </form>
+
+            <div class="grid-1-1">
+              <div>
+                <h4 class="sub-chart-title">Experiments History</h4>
+                <div class="table-wrap exp-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Users</th>
+                        <th>Best Feature</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="experimentsTableBody"></tbody>
+                  </table>
+                </div>
+                <h4 class="sub-chart-title" style="margin-top:16px;">Cross-Experiment Feature Comparison</h4>
+                <div id="chartExperimentCompare" class="svg-host"></div>
+              </div>
+
+              <div>
+                <div class="report-header-row">
+                  <h4 class="sub-chart-title">Experiment Report Viewer</h4>
+                  <button class="btn btn-ghost btn-sm" id="btnDownloadReport" disabled>⬇ Download .txt</button>
+                </div>
+                <pre id="experimentReportViewer" class="report-pre">Select an experiment on the left or create a new one to view its full report.</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Floating Tooltip for SVG Charts -->
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
