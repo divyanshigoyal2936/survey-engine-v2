@@ -1,0 +1,6 @@
+pandas
+matplotlib
+reportlab
+fastapi
+uvicorn
+pydantic

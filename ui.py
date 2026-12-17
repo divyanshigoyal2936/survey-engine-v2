@@ -1,7 +1,3 @@
-"""
-Synthetic Survey Engine - Graphical User Interface (UI)
-Run this file: python ui.py
-"""
 
 import tkinter as tk
 from tkinter import ttk, messagebox, scrolledtext
@@ -65,7 +61,6 @@ class SurveyEngineUI:
         main_pane = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         main_pane.pack(fill=tk.BOTH, expand=True, padx=12, pady=12)
 
-        # ----------------- LEFT SIDEBAR: ACTIVE PERSONA -----------------
         sidebar = ttk.Frame(main_pane, style="Card.TFrame", width=320)
         main_pane.add(sidebar, weight=1)
 
@@ -89,7 +84,7 @@ class SurveyEngineUI:
         self.lbl_status = ttk.Label(sidebar, text="Ready", style="Muted.TLabel")
         self.lbl_status.pack(side=tk.BOTTOM, anchor="w", padx=15, pady=10)
 
-        # ----------------- RIGHT PANEL: FUNCTION TABS -----------------
+        
         content_frame = ttk.Frame(main_pane)
         main_pane.add(content_frame, weight=3)
 
@@ -121,7 +116,7 @@ class SurveyEngineUI:
         self.notebook.add(self.tab_experiments, text="📊 Experiments")
         self._init_experiments_tab()
 
-    # ================= TAB 1: INTERVIEW =================
+  
     def _init_interview_tab(self):
         f = ttk.Frame(self.tab_interview, padding=12)
         f.pack(fill=tk.BOTH, expand=True)
@@ -162,7 +157,7 @@ class SurveyEngineUI:
 
         self.refresh_memory_display()
 
-    # ================= TAB 2: FEATURES =================
+    
     def _init_features_tab(self):
         f = ttk.Frame(self.tab_features, padding=15)
         f.pack(fill=tk.BOTH, expand=True)
@@ -194,7 +189,7 @@ class SurveyEngineUI:
             bar = "★" * score + "☆" * (5 - score) + f"  ({score}/5)"
             self.tree_features.insert("", tk.END, values=(r['feature'], f"{score}/5", bar))
 
-    # ================= TAB 3: USER JOURNEY =================
+
     def _init_journey_tab(self):
         f = ttk.Frame(self.tab_journey, padding=15)
         f.pack(fill=tk.BOTH, expand=True)
@@ -241,7 +236,7 @@ class SurveyEngineUI:
 
         threading.Thread(target=task, daemon=True).start()
 
-    # ================= TAB 4: MEMORY =================
+ 
     def _init_memory_tab(self):
         f = ttk.Frame(self.tab_memory, padding=15)
         f.pack(fill=tk.BOTH, expand=True)
@@ -286,7 +281,6 @@ class SurveyEngineUI:
             self.memory.clear()
             self.refresh_memory_display()
 
-    # ================= TAB 5: EXPERIMENTS =================
     def _init_experiments_tab(self):
         f = ttk.Frame(self.tab_experiments, padding=15)
         f.pack(fill=tk.BOTH, expand=True)
@@ -343,7 +337,7 @@ class SurveyEngineUI:
             self.exp_report_view.delete("1.0", tk.END)
             self.exp_report_view.insert(tk.END, build_report(exp))
 
-    # ================= PERSONA MANAGEMENT =================
+    
     def action_random_persona(self):
         self.current_user = build_full_persona()
         self.refresh_persona_display()

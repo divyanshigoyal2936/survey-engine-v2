@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.vscode/
+.idea/
+# data created when the app runs
+memory.json
+experiments.json
+personas_registry.json
+report_*.txt
+survey_report*.pdf
